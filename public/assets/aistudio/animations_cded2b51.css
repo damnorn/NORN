@@ -1,0 +1,89 @@
+/* =========================================================
+   DEVVIDU — animasi interaktif (hanya transform & opacity)
+   Tambahkan ke stylesheet global, HAPUS definisi lama
+   .reveal / .stagger / .press / .animate-float jika ada.
+   ========================================================= */
+
+/* --- Reveal on scroll --- */
+.reveal,
+.stagger > * {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.reveal.is-inview,
+.stagger > *.is-inview {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* lepaskan will-change setelah masuk agar hemat memori GPU */
+.reveal.is-inview,
+.stagger > *.is-inview {
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.is-inview:hover { will-change: auto; }
+
+/* --- Stagger khusus hero (anak muncul berurutan) --- */
+.stagger > *:nth-child(1) { --reveal-delay: 0ms; }
+.stagger > *:nth-child(2) { --reveal-delay: 90ms; }
+.stagger > *:nth-child(3) { --reveal-delay: 180ms; }
+.stagger > *:nth-child(4) { --reveal-delay: 270ms; }
+
+/* --- Tilt 3D kartu fitur --- */
+.tilt { perspective: 700px; }
+.tilt-inner {
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+/* glow ikut pointer lewat variabel CSS (opsional) */
+.tilt-inner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    rgb(255 255 255 / 0.12),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.tilt:hover .tilt-inner::after { opacity: 1; }
+
+/* --- Efek tekan tombol/kartel --- */
+.press {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.press:active {
+  transform: scale(0.97);
+}
+
+/* --- Melayang (mockup HP) --- */
+@keyframes float-y {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50%      { transform: translate3d(0, -12px, 0); }
+}
+.animate-float {
+  animation: float-y 5s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* --- Aksesibilitas: hormati pengaturan gerak pengguna --- */
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .stagger > * {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .animate-float { animation: none; }
+  .tilt-inner { transition: none; }
+}
